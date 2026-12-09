@@ -12,10 +12,10 @@
   
   <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23050a1a' width='192' height='192'/><text x='96' y='120' font-size='120' font-weight='bold' fill='%23d4af37' text-anchor='middle' font-family='serif'>✦</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23050a1a' width='192' height='192'/><text x='96' y='120' font-size='120' font-weight='bold' fill='%23d4af37' text-anchor='middle' font-family='serif'>✦</text></svg>">
-  <meta property="og:title" content="Cuenta Regresiva Año Nuevo 2027"><meta property="og:description" content="Cuenta regresiva interactiva hacia 2027 con música, fuegos artificiales y galería."><meta property="og:type" content="website">
+  <meta property="og:title" content="Cuenta Regresiva Año Nuevo"><meta property="og:description" content="Cuenta regresiva interactiva hacia el próximo Año Nuevo con música, fuegos artificiales y galería."><meta property="og:type" content="website">
   <link rel="manifest" href="manifest.json">
   
-  <title>Cuenta Regresiva Año Nuevo 2027</title>
+  <title>Cuenta Regresiva Año Nuevo</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1357,6 +1357,12 @@
     .dlg .modal-content{max-width:460px}.dlg textarea.fld,.dlg input.fld{margin-bottom:10px}.dlg .pv{width:100%;max-height:200px;object-fit:contain;border-radius:12px;margin-bottom:12px}.dlg p{color:var(--champagne);margin-bottom:18px}
     .ntrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(212,175,55,.12);font-size:.88rem;color:var(--champagne)}
     .ntnote{font-size:.78rem;color:var(--gold-soft);opacity:.85;margin-top:10px;line-height:1.4}
+    [data-theme="light"] .toast{background:rgba(255,255,255,.97);color:#1a1a1a}
+    [data-theme="light"] .btn-neomorph{background:linear-gradient(145deg,#ffffff,#eceff5);color:#1a1a1a}
+    [data-theme="light"] .fld,[data-theme="light"] .resolutions-input input,[data-theme="light"] .resolution-item,[data-theme="light"] .track-btn:not(.on),[data-theme="light"] .timezone-item,[data-theme="light"] .upload-zone{background:#ffffff;color:#1a1a1a}
+    [data-theme="light"] .resolution-item p{color:#1a1a1a}
+    [data-theme="light"] .hero .sub,[data-theme="light"] .pm-sub{color:#4a4a4a}
+    [data-theme="light"] .xbtn{color:#1a1a1a}
   </style>
 <style id="skin">
 body{font-family:Inter,Jost,system-ui,sans-serif!important;background:var(--navy-deep)!important}
@@ -1447,7 +1453,7 @@ header.topbar>*{pointer-events:auto}
 .xnav a{flex:1;flex-direction:column;gap:3px;padding:9px 2px;font-size:.64rem;justify-content:center}
 .xnav a i{display:block;font-size:1rem}
 .settings-btn{bottom:92px!important}.xt-fab{bottom:92px!important}
-.reflection-container{bottom:150px!important}
+.reflection-container{top:auto!important;bottom:150px!important}
 }
 
 </style>
@@ -1596,6 +1602,7 @@ header.topbar>*{pointer-events:auto}
         <div class="modal-section"><button class="btn-preview" id="saveCustom"><i class="fa-solid fa-floppy-disk"></i> <span data-i="save">Guardar y aplicar</span></button></div>
         <div class="modal-section"><label class="modal-label"><i class="fa-solid fa-bell"></i> <span data-i="alerts">Avisos</span></label><button class="btn-preview" id="notifBtn"><i class="fa-solid fa-bell"></i> <span data-i="notif">Activar notificaciones (10, 5 y 1 min)</span></button></div>
         <div class="modal-section"><label class="modal-label"><i class="fa-solid fa-share-from-square"></i> <span data-i="card">Tarjeta para compartir</span></label><button class="btn-preview" id="cardBtn"><i class="fa-solid fa-image"></i> <span data-i="cardbtn">Descargar tarjeta PNG</span></button></div>
+        <div class="modal-section"><label class="modal-label"><i class="fa-solid fa-link"></i> Sincronizar con otro dispositivo</label><p class="ntnote">Tu código: <b id="syncShow" style="user-select:all;word-break:break-all"></b><br>Escríbelo en el otro dispositivo para ver las mismas resoluciones y ajustes. Quien lo tenga puede cambiar tus datos, así que no lo compartas.</p><div style="display:flex;gap:8px"><input class="fld" id="syncIn" maxlength="80" placeholder="Pega aquí un código"><button class="btn-preview" id="syncGo" style="width:auto;margin:0;white-space:nowrap">Usar</button></div></div>
         <div class="modal-section"><button class="btn-preview danger" id="resetAll"><i class="fa-solid fa-trash"></i> <span data-i="reset">Borrar mis datos</span></button></div>
       </div>
 
@@ -2287,7 +2294,7 @@ header.topbar>*{pointer-events:auto}
     function esc(v){const d=document.createElement('div');d.textContent=v;return d.innerHTML;}
     const CONFIG = {
       get AUDIO_FILE(){return encodeURI(localStorage.getItem('track')||'musicfondo.mp3');},
-      TARGET_YEAR: 2027,
+      get TARGET_YEAR(){return new Date().getFullYear()+1;},
       NEWYEAR_SONG: 'musica-año-nuevo.mp4',
       VOICE:{es:'es-ES',en:'en-US',fr:'fr-FR',pt:'pt-PT',it:'it-IT',de:'de-DE'},
       customTarget(){const d=new URLSearchParams(location.search).get('fecha')||localStorage.getItem('tdate');if(!d)return null;const x=new Date(d.length<=10?d+'T00:00:00':d);return(!isNaN(x)&&x>new Date())?x:null;},
@@ -2322,6 +2329,13 @@ header.topbar>*{pointer-events:auto}
         el.textContent = t(key);
       });
 
+      const TR_ = TRANSLATIONS[STATE.currentLanguage] || TRANSLATIONS.es;
+      Object.keys(TR_).forEach(k => {
+        const el = document.getElementById(k);
+        if (el && typeof TR_[k] === 'string' && k !== 'heroTitle') el.textContent = TR_[k];
+      });
+      document.getElementById('resolutionInput').placeholder = TR_.resolutionPlaceholder;
+      document.title = TR_.brandText + ' ' + (window.getCountdownTarget ? window.getCountdownTarget().getFullYear() : '');
       localStorage.setItem('language', STATE.currentLanguage);
     }
 
@@ -2562,7 +2576,7 @@ header.topbar>*{pointer-events:auto}
 
         playNewYearSong();
 
-        try {
+        if (STATE.voiceEnabled) try {
           const utterance = new SpeechSynthesisUtterance(document.getElementById('happyNewYearTitle').textContent);
           utterance.lang = CONFIG.VOICE[STATE.currentLanguage] || 'es-ES';
           utterance.rate = 0.95;
@@ -2593,7 +2607,7 @@ header.topbar>*{pointer-events:auto}
       const ctx = canvas.getContext('2d');
 
       const colors = ['#d4af37', '#f3e7c4', '#ffffff', '#e8cd7a', '#b8892a', '#ffd700'];
-      let bursts = [];
+      let bursts = [], running = false;
 
       function spawnBurst(x, y, intensity = 1) {
         const count = Math.floor(80 * intensity);
@@ -2612,11 +2626,18 @@ header.topbar>*{pointer-events:auto}
           });
         }
         bursts.push(particles);
+        if (!running) {
+          running = true;
+          canvas.style.display = 'block';
+          requestAnimationFrame(frame);
+        }
       }
 
       function frame() {
-        ctx.fillStyle = 'rgba(5,10,26,0.12)';
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,0.14)';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'source-over';
 
         bursts.forEach(particles => {
           particles.forEach(p => {
@@ -2643,10 +2664,12 @@ header.topbar>*{pointer-events:auto}
 
         if (bursts.length > 0) {
           requestAnimationFrame(frame);
+        } else {
+          running = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.style.display = 'none';
         }
       }
-
-      frame();
 
       const burstTiming = [0, 300, 600, 1000, 1400, 1800, 2300, 2800, 3300, 3800, 4400, 5000];
       burstTiming.forEach(delay => {
@@ -2666,7 +2689,7 @@ header.topbar>*{pointer-events:auto}
       canvas.height = window.innerHeight;
       const ctx = canvas.getContext('2d');
 
-      const confetti = [];
+      let confetti = [];
       const colors = ['#d4af37', '#f3e7c4', '#e8cd7a', '#ffd700'];
 
       for (let i = 0; i < 200; i++) {
@@ -3085,15 +3108,15 @@ END:VCALENDAR`;
       const question = document.getElementById('reflectionQuestion');
       const closeBtn = document.getElementById('closeReflection');
 
-      const questions = t('reflectionQuestions');
+      let hideT;
 
       function showReflection() {
+        const questions = t('reflectionQuestions');
         question.textContent = questions[Math.floor(Math.random() * questions.length)];
         container.classList.add('show');
 
-        setTimeout(() => {
-          container.classList.remove('show');
-        }, CONFIG.REFLECTION_INTERVAL);
+        clearTimeout(hideT);
+        hideT = setTimeout(() => container.classList.remove('show'), 20000);
       }
 
       closeBtn.addEventListener('click', () => {
@@ -3102,7 +3125,7 @@ END:VCALENDAR`;
 
       setTimeout(showReflection, 120000);
 
-      setInterval(showReflection, CONFIG.REFLECTION_INTERVAL);
+      setInterval(showReflection, 5 * 60000);
     })();
 
    
@@ -3215,8 +3238,8 @@ END:VCALENDAR`;
 const $=id=>document.getElementById(id), LS=localStorage, Q=new URLSearchParams(location.search);
 const toast=m=>showToast(m);
 const KEYS='song vol accent fx on off inst fire conf name msg date save alerts notif card cardbtn reset tab copy next soon uploading done left day days copied playing pick confirm failed cardok notifok denied nosup'.split(' ');
-const I18N={"es": "Canción de fondo|Volumen|Color de acento|Partículas de fondo|Activadas|Desactivadas|Efectos al instante|Fuegos|Confeti|Tu nombre|Mensaje propio (aparece a medianoche)|Fecha objetivo (vacío = 1 de enero de 2027)|Guardar y aplicar|Avisos|Activar notificaciones (10, 5 y 1 min)|Tarjeta para compartir|Descargar tarjeta PNG|Borrar mis datos|Personalizar|Copiar Enlace Personalizado|Contar hasta|Falta muy poco para empezar de nuevo|Subiendo|Listo |Faltan|día|días|Enlace copiado |Sonando|Canción elegida|¿Borrar resoluciones, fotos guardadas y ajustes?|No se pudo subir|Tarjeta descargada |Notificaciones activadas |Permiso denegado|Tu navegador no soporta notificaciones", "en": "Background song|Volume|Accent color|Background particles|On|Off|Instant effects|Fireworks|Confetti|Your name|Your own message (shown at midnight)|Target date (empty = January 1, 2027)|Save and apply|Alerts|Enable notifications (10, 5 and 1 min)|Shareable card|Download PNG card|Delete my data|Customize|Copy Custom Link|Count down to|Almost time for a fresh start|Uploading|Done |Left:|day|days|Link copied |Playing|Song selected|Delete resolutions, saved photos and settings?|Could not upload|Card downloaded |Notifications enabled |Permission denied|Your browser does not support notifications", "fr": "Chanson de fond|Volume|Couleur d’accent|Particules en arrière-plan|Activées|Désactivées|Effets instantanés|Feux d’artifice|Confettis|Votre nom|Votre message (affiché à minuit)|Date cible (vide = 1er janvier 2027)|Enregistrer et appliquer|Alertes|Activer les notifications (10, 5 et 1 min)|Carte à partager|Télécharger la carte PNG|Supprimer mes données|Personnaliser|Copier le lien personnalisé|Compte à rebours jusqu’à|Presque l’heure de recommencer|Envoi|Terminé |Reste :|jour|jours|Lien copié |Lecture|Chanson choisie|Supprimer résolutions, photos enregistrées et réglages ?|Échec de l’envoi|Carte téléchargée |Notifications activées |Permission refusée|Votre navigateur ne gère pas les notifications", "pt": "Música de fundo|Volume|Cor de destaque|Partículas de fundo|Ativadas|Desativadas|Efeitos instantâneos|Fogos|Confete|Seu nome|Sua mensagem (exibida à meia-noite)|Data alvo (vazio = 1 de janeiro de 2027)|Salvar e aplicar|Avisos|Ativar notificações (10, 5 e 1 min)|Cartão para compartilhar|Baixar cartão PNG|Apagar meus dados|Personalizar|Copiar Link Personalizado|Contagem até|Falta pouco para recomeçar|Enviando|Pronto |Faltam|dia|dias|Link copiado |Tocando|Música escolhida|Apagar resoluções, fotos salvas e ajustes?|Não foi possível enviar|Cartão baixado |Notificações ativadas |Permissão negada|Seu navegador não suporta notificações", "it": "Canzone di sottofondo|Volume|Colore principale|Particelle di sfondo|Attive|Disattive|Effetti istantanei|Fuochi|Coriandoli|Il tuo nome|Il tuo messaggio (a mezzanotte)|Data obiettivo (vuoto = 1 gennaio 2027)|Salva e applica|Avvisi|Attiva notifiche (10, 5 e 1 min)|Cartolina da condividere|Scarica cartolina PNG|Elimina i miei dati|Personalizza|Copia link personalizzato|Conto alla rovescia fino a|Manca poco per ricominciare|Caricamento|Fatto |Mancano|giorno|giorni|Link copiato |In riproduzione|Canzone scelta|Eliminare propositi, foto salvate e impostazioni?|Impossibile caricare|Cartolina scaricata |Notifiche attivate |Permesso negato|Il tuo browser non supporta le notifiche", "de": "Hintergrundmusik|Lautstärke|Akzentfarbe|Hintergrundpartikel|An|Aus|Sofort-Effekte|Feuerwerk|Konfetti|Dein Name|Deine Nachricht (um Mitternacht)|Zieldatum (leer = 1. Januar 2027)|Speichern und anwenden|Hinweise|Benachrichtigungen aktivieren (10, 5 und 1 Min.)|Teilbare Karte|PNG-Karte herunterladen|Meine Daten löschen|Anpassen|Eigenen Link kopieren|Countdown bis|Gleich beginnt ein Neuanfang|Hochladen|Fertig |Noch|Tag|Tage|Link kopiert |Läuft|Lied gewählt|Vorsätze, gespeicherte Fotos und Einstellungen löschen?|Upload fehlgeschlagen|Karte heruntergeladen |Benachrichtigungen aktiviert |Berechtigung verweigert|Dein Browser unterstützt keine Benachrichtigungen"};
-const TX=k=>((I18N[STATE.currentLanguage]||I18N.es).split('|'))[KEYS.indexOf(k)];window.TX=TX;
+const I18N={"es": "Canción de fondo|Volumen|Color de acento|Partículas de fondo|Activadas|Desactivadas|Efectos al instante|Fuegos|Confeti|Tu nombre|Mensaje propio (aparece a medianoche)|Fecha objetivo (vacío = 1 de enero de 2027)|Guardar y aplicar|Avisos|Activar notificaciones (10, 5 y 1 min)|Tarjeta para compartir|Descargar tarjeta PNG|Borrar mis datos|Personalizar|Copiar Enlace Personalizado|Contar hasta|Falta muy poco para empezar de nuevo|Subiendo|Listo |Faltan|día|días|Enlace copiado |Sonando|Canción elegida|¿Borrar resoluciones, ajustes y datos sincronizados? Las fotos de la galería no se borran.|No se pudo subir|Tarjeta descargada |Notificaciones activadas |Permiso denegado|Tu navegador no soporta notificaciones", "en": "Background song|Volume|Accent color|Background particles|On|Off|Instant effects|Fireworks|Confetti|Your name|Your own message (shown at midnight)|Target date (empty = January 1, 2027)|Save and apply|Alerts|Enable notifications (10, 5 and 1 min)|Shareable card|Download PNG card|Delete my data|Customize|Copy Custom Link|Count down to|Almost time for a fresh start|Uploading|Done |Left:|day|days|Link copied |Playing|Song selected|Delete resolutions, settings and synced data? Gallery photos are not deleted.|Could not upload|Card downloaded |Notifications enabled |Permission denied|Your browser does not support notifications", "fr": "Chanson de fond|Volume|Couleur d’accent|Particules en arrière-plan|Activées|Désactivées|Effets instantanés|Feux d’artifice|Confettis|Votre nom|Votre message (affiché à minuit)|Date cible (vide = 1er janvier 2027)|Enregistrer et appliquer|Alertes|Activer les notifications (10, 5 et 1 min)|Carte à partager|Télécharger la carte PNG|Supprimer mes données|Personnaliser|Copier le lien personnalisé|Compte à rebours jusqu’à|Presque l’heure de recommencer|Envoi|Terminé |Reste :|jour|jours|Lien copié |Lecture|Chanson choisie|Supprimer résolutions, réglages et données synchronisées ? Les photos de la galerie ne sont pas supprimées.|Échec de l’envoi|Carte téléchargée |Notifications activées |Permission refusée|Votre navigateur ne gère pas les notifications", "pt": "Música de fundo|Volume|Cor de destaque|Partículas de fundo|Ativadas|Desativadas|Efeitos instantâneos|Fogos|Confete|Seu nome|Sua mensagem (exibida à meia-noite)|Data alvo (vazio = 1 de janeiro de 2027)|Salvar e aplicar|Avisos|Ativar notificações (10, 5 e 1 min)|Cartão para compartilhar|Baixar cartão PNG|Apagar meus dados|Personalizar|Copiar Link Personalizado|Contagem até|Falta pouco para recomeçar|Enviando|Pronto |Faltam|dia|dias|Link copiado |Tocando|Música escolhida|Apagar resoluções, ajustes e dados sincronizados? As fotos da galeria não são apagadas.|Não foi possível enviar|Cartão baixado |Notificações ativadas |Permissão negada|Seu navegador não suporta notificações", "it": "Canzone di sottofondo|Volume|Colore principale|Particelle di sfondo|Attive|Disattive|Effetti istantanei|Fuochi|Coriandoli|Il tuo nome|Il tuo messaggio (a mezzanotte)|Data obiettivo (vuoto = 1 gennaio 2027)|Salva e applica|Avvisi|Attiva notifiche (10, 5 e 1 min)|Cartolina da condividere|Scarica cartolina PNG|Elimina i miei dati|Personalizza|Copia link personalizzato|Conto alla rovescia fino a|Manca poco per ricominciare|Caricamento|Fatto |Mancano|giorno|giorni|Link copiato |In riproduzione|Canzone scelta|Eliminare propositi, impostazioni e dati sincronizzati? Le foto della galleria non vengono eliminate.|Impossibile caricare|Cartolina scaricata |Notifiche attivate |Permesso negato|Il tuo browser non supporta le notifiche", "de": "Hintergrundmusik|Lautstärke|Akzentfarbe|Hintergrundpartikel|An|Aus|Sofort-Effekte|Feuerwerk|Konfetti|Dein Name|Deine Nachricht (um Mitternacht)|Zieldatum (leer = 1. Januar 2027)|Speichern und anwenden|Hinweise|Benachrichtigungen aktivieren (10, 5 und 1 Min.)|Teilbare Karte|PNG-Karte herunterladen|Meine Daten löschen|Anpassen|Eigenen Link kopieren|Countdown bis|Gleich beginnt ein Neuanfang|Hochladen|Fertig |Noch|Tag|Tage|Link kopiert |Läuft|Lied gewählt|Vorsätze, Einstellungen und synchronisierte Daten löschen? Galeriefotos werden nicht gelöscht.|Upload fehlgeschlagen|Karte heruntergeladen |Benachrichtigungen aktiviert |Berechtigung verweigert|Dein Browser unterstützt keine Benachrichtigungen"};
+const TX=k=>(((I18N[STATE.currentLanguage]||I18N.es).split('|'))[KEYS.indexOf(k)]||'').replace('2027',String(window.getCountdownTarget?window.getCountdownTarget().getFullYear():new Date().getFullYear()+1));window.TX=TX;
 function applyI18n(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=TX(e.dataset.i));
 $('shareLiveBtnText').textContent=TX('copy');$('pmLd').textContent=t('dayLabel');$('pmLh').textContent=t('hourLabel');$('pmLm').textContent=t('minuteLabel');$('pmLs').textContent=t('secondLabel');
 $('fxStatus').textContent=LS.getItem('fx')==='false'?TX('off'):TX('on');nbt();drawTracks();}
@@ -3318,7 +3341,11 @@ $('lbClose').onclick=()=>L.classList.remove('show');$('lbPrev').onclick=()=>lb(l
 document.addEventListener('keydown',e=>{if(!L.classList.contains('show'))return;if(e.key==='Escape')L.classList.remove('show');if(e.key==='ArrowLeft')lb(li-1);if(e.key==='ArrowRight')lb(li+1);});
 const SYNC=['resolutions','name','cmsg','tdate','accent','track','musicVol','fx','language','theme','voiceEnabled','musicEnabled','soundEnabled'];
 const _s=Storage.prototype.setItem;let tm;
-const ref=()=>db.collection('users').doc(UID);
+function syncId(){let s=LS.getItem('syncId');if(!s){s=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));_s.call(LS,'syncId',s);}return s;}
+const ref=()=>db.collection('users').doc(syncId());
+window.applySync=async code=>{code=(code||'').trim();if(code.length<8)return toast('Código no válido');if(!UID)return toast('Conectando… intenta de nuevo');try{const d=await db.collection('users').doc(code).get();if(!d.exists)return toast('No encontré ese código');const r=d.data();SYNC.forEach(k=>{if(r[k]!==undefined)_s.call(LS,k,r[k]);});_s.call(LS,'syncId',code);sessionStorage.dbPulled='1';location.reload();}catch(e){toast('No se pudo sincronizar');}};
+$('syncShow').textContent=syncId();
+$('syncGo').onclick=async()=>{if(await xConfirm('¿Usar este código? Los datos de este dispositivo se reemplazarán por los de ese código.'))window.applySync($('syncIn').value);};
 function push(){const d={};SYNC.forEach(k=>{const v=LS.getItem(k);if(v!==null)d[k]=v;});ref().set(d,{merge:true}).catch(()=>{});}
 Storage.prototype.setItem=function(k,v){_s.call(this,k,v);if(this===LS&&UID&&SYNC.includes(k)){clearTimeout(tm);tm=setTimeout(push,1200);}
 if(this===LS&&UID&&/^nt_/.test(k)&&LS.getItem('pushOn')==='1'){clearTimeout(tp);tp=setTimeout(syncPush,1500);}};
@@ -3338,8 +3365,8 @@ const pm=Notification.permission==='denied'?'denied':await Notification.requestP
 if(pm!=='granted')return toast(pm==='denied'?(edge?'Bloqueado. En Edge abre edge://settings/content/notifications y permite este sitio':saf?'Bloqueado. En Safari: Ajustes → Sitios web → Notificaciones → Permitir':'Bloqueado. Permite las notificaciones en los ajustes del sitio (candado junto a la dirección)'):'No aceptaste el permiso. Vuelve a tocar el botón y pulsa «Permitir»');
 const tk=await m.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:await navigator.serviceWorker.ready});
 LS.setItem('pushToken',tk);LS.setItem('pushOn','1');await syncPush();pLabel();toast('Avisos con app cerrada activados');}catch(e){console.error('Push:',e);toast('No se pudo activar: '+(e.code||e.message||e));}};
-try{firebase.messaging().onMessage(p=>{const n=p.notification||p.data||{};window.notify&&window.notify('',n.title||'Año Nuevo',n.body||'');const d=p.data||{};window.bellAdd&&window.bellAdd({id:d.id,title:n.title,body:n.body,url:d.url,icon:d.icon});});}catch(e){}
-window.dbReset=()=>UID?ref().delete().catch(()=>{}):null;
+try{firebase.messaging().onMessage(p=>{const n=p.notification||p.data||{};window.notify&&window.notify((p.data||{}).tag||'',n.title||'Año Nuevo',n.body||'');const d=p.data||{};window.bellAdd&&window.bellAdd({id:d.id,title:n.title,body:n.body,url:d.url,icon:d.icon});});}catch(e){}
+window.dbReset=async()=>{try{const tk=LS.getItem('pushToken');if(tk)await tkRef(tk).delete().catch(()=>{});await firebase.messaging().deleteToken().catch(()=>{});}catch(e){}if(UID)await ref().delete().catch(()=>{});};
 au.onAuthStateChanged(async u=>{if(!u)return;UID=u.uid;rg();if(LS.getItem('pushOn')==='1')syncPush().catch(()=>{});
 try{const d=await ref().get();let ch=false;
 if(d.exists&&!sessionStorage.dbPulled){const r=d.data();SYNC.forEach(k=>{if(r[k]!==undefined&&(LS.getItem(k)===null||(k==='resolutions'&&LS.getItem(k)==='[]'))){_s.call(LS,k,r[k]);ch=true;}});}
