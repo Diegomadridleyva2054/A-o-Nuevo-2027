@@ -1,8 +1,7 @@
-/* Service Worker v9 - Cuenta Regresiva Año Nuevo (offline completo + bandeja de notificaciones) */
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = `new-year-countdown-${VERSION}`;
 const CACHE_PREFIX = 'new-year-countdown-';
-const INBOX = 'ny-inbox', INBOX_URL = './__inbox.json';   // bandeja de la campanita (no se borra al actualizar)
+const INBOX = 'ny-inbox', INBOX_URL = './__inbox.json';   
 const FB = { apiKey: "AIzaSyDNXX68-zlaijO3Me2GDUVguOB5PpNL3ts", projectId: "studio-3276495626-227e0" };
 const CORE = ['./', './index.html', './manifest.json', './extras.js', './extras2.js'];
 const MEDIA = ['./musicfondo.mp3', './Jazz-traditional.mp3', './Audio-Library.mp3', './Cruce-De-Sentimientos.mp3', './sinfonía-de-penas.mp3', './año-nuevo.mp4', './musica-año-nuevo.mp4', './icon-192x192.png', './icon-512x512.png', './icon-maskable-512.png'];
@@ -17,7 +16,6 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(CORE);
-    // Lo demás es "mejor esfuerzo": si algo falta, no se rompe la instalación
     await Promise.allSettled([
       ...EXTERNAL.map(async u => c.put(u, await fetch(u, { mode: 'no-cors' }))),
       ...MEDIA.map(u => c.add(u))
@@ -46,8 +44,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin || CDN_HOSTS.includes(u.hostname)) return e.respondWith(staleWhileRevalidate(r, u));
 });
 
-// HTML: red primero (con Navigation Preload, más rápido) y, sin conexión, el index en caché.
-// ignoreSearch permite que ?nombre=...&fecha=... funcionen offline.
+
 async function navigate(r, preload) {
   try {
     const res = (await preload) || (await fetch(r));
@@ -76,7 +73,6 @@ async function trim(c) {
   for (const k of imgs.slice(0, Math.max(0, imgs.length - MAX_RUNTIME_IMAGES))) await c.delete(k);
 }
 
-// Audio/video: los navegadores piden rangos (206); se atienden desde caché cortando el archivo.
 async function media(r) {
   const hit = await caches.match(r.url, { ignoreSearch: true });
   if (!hit) return fetch(r).catch(() => new Response('Sin conexión', { status: 503 }));
@@ -102,9 +98,7 @@ self.addEventListener('message', e => {
   if (e.ports && e.ports[0] && !t) e.ports[0].postMessage({ type: 'SW_READY', version: VERSION });
 });
 
-/* ============================================================
-   BANDEJA DE NOTIFICACIONES (alimenta la campanita de la página)
-   ============================================================ */
+
 async function broadcast(msg) {
   for (const c of await clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage(msg);
 }
@@ -116,13 +110,12 @@ async function inboxRead() {
 async function inboxSave(j) {
   await (await caches.open(INBOX)).put(INBOX_URL, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
 }
-// Devuelve false si ya existía (evita avisos duplicados cuando llega por push y por sincronización)
 async function inboxAdd(it) {
   const j = await inboxRead();
   if (j.items.some(x => x.id === it.id)) return false;
   j.items.unshift(it); j.items = j.items.slice(0, 50); j.unread += 1;
   await inboxSave(j);
-  try { await self.navigator.setAppBadge(j.unread); } catch {}   // globito numérico en el ícono de la app instalada
+  try { await self.navigator.setAppBadge(j.unread); } catch {}   
   await broadcast({ type: 'INBOX_UPDATED' });
   return true;
 }
@@ -139,25 +132,23 @@ function show(it, d = {}) {
     data: { id: it.id, url: it.url },
     actions: [{ action: 'open', title: 'Ver' }, { action: 'close', title: 'Cerrar' }]
   };
-  if (/^https:\/\//.test(d.image || '')) o.image = d.image;      // imagen grande opcional
-  if (d.important === '1') o.requireInteraction = true;          // no se oculta sola (ej. medianoche)
+  if (/^https:\/\//.test(d.image || '')) o.image = d.image;     
+  if (d.important === '1') o.requireInteraction = true;          
   return self.registration.showNotification(it.title, o);
 }
 
-// Avisos push (FCM): llegan con la app cerrada, se muestran y quedan guardados en la campanita
 try { importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'); } catch (e) {}
 if (self.firebase) {
   firebase.initializeApp({apiKey:"AIzaSyDNXX68-zlaijO3Me2GDUVguOB5PpNL3ts",authDomain:"studio-3276495626-227e0.firebaseapp.com",projectId:"studio-3276495626-227e0",storageBucket:"studio-3276495626-227e0.firebasestorage.app",messagingSenderId:"1012275718197",appId:"1:1012275718197:web:25ec226e771e5a4072a97c"});
   firebase.messaging().onBackgroundMessage(async p => {
     const it = toItem(p);
     const isNew = await inboxAdd(it);
-    if (p.notification) return;           // los enviados desde la consola de Firebase ya los muestra el SDK
+    if (p.notification) return;           
     if (isNew) return show(it, p.data || {});
   });
 }
 
-// Sincronización periódica (Chrome/Edge con la app instalada): revisa "announcements" aunque nadie haya enviado push.
-// Requiere que las reglas de Firestore permitan leer "announcements".
+
 self.addEventListener('periodicsync', e => { if (e.tag === 'check-announcements') e.waitUntil(checkAnnouncements()); });
 async function checkAnnouncements() {
   try {
@@ -184,7 +175,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil((async () => {
     const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     const w = list.find(c => c.url.startsWith(self.registration.scope));
-    if (w) { await w.focus(); w.postMessage({ type: 'OPEN_BELL' }); return; }   // abre la campanita
+    if (w) { await w.focus(); w.postMessage({ type: 'OPEN_BELL' }); return; }   
     await clients.openWindow('./?bell=1');
   })());
 });
