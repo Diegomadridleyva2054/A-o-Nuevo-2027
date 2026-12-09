@@ -7,17 +7,24 @@ const db = admin.firestore();
 const D = 864e5, H = 36e5, M = 6e4;
 const MILES = [[30*D,'Faltan 30 días'],[7*D,'Falta 1 semana'],[3*D,'Faltan 3 días'],[D,'¡Falta 1 día!'],[12*H,'Faltan 12 horas'],[6*H,'Faltan 6 horas'],[3*H,'Faltan 3 horas'],[H,'¡Falta 1 hora!'],[30*M,'Faltan 30 minutos'],[10*M,'¡Faltan 10 minutos!'],[5*M,'¡Faltan 5 minutos!'],[M,'¡Falta 1 minuto!']];
 
-// Envía un mensaje "data" (la app lo muestra en sw.js). Si se pasa id, lo anota en `sent` para no repetirlo.
 async function send(d, id, key, title, body) {
   try {
+    // Reclama el aviso en una transacción antes de enviarlo: si dos ejecuciones se solapan, solo una envía.
+    if (id) {
+      const claimed = await db.runTransaction(async tx => {
+        const s = await tx.get(d.ref);
+        if (!s.exists || (s.get('sent') || []).includes(id)) return false;
+        tx.update(d.ref, { sent: admin.firestore.FieldValue.arrayUnion(id) });
+        return true;
+      });
+      if (!claimed) return;
+    }
     await admin.messaging().send({ token: d.id, data: { title, body, tag: key }, webpush: { headers: { Urgency: 'high', TTL: '600' } } });
-    if (id) await d.ref.update({ sent: admin.firestore.FieldValue.arrayUnion(id) });
   } catch (e) {
-    if (/not-registered|invalid-registration/.test(e.code || '')) await d.ref.delete(); // token caducado
+    if (/not-registered|invalid-registration/.test(e.code || '')) await d.ref.delete().catch(() => {}); // token caducado
   }
 }
 
-// Cada minuto revisa los dispositivos registrados (colección "tokens") y envía lo que toque
 exports.tick = onSchedule('every 1 minutes', async () => {
   const now = Date.now();
   const snap = await db.collection('tokens').where('target', '>', now - 10 * M).get();
@@ -33,7 +40,6 @@ exports.tick = onSchedule('every 1 minutes', async () => {
   await Promise.all(jobs);
 });
 
-// Foto nueva en la galería: avisa a todos menos a quien la subió
 exports.newPhoto = onDocumentCreated('photos/{id}', async e => {
   const p = e.data.data(), snap = await db.collection('tokens').get();
   await Promise.all(snap.docs
