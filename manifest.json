@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Cuenta Regresiva Año Nuevo 2027",
+  "name": "Cuenta Regresiva Año Nuevo",
   "short_name": "Año Nuevo",
-  "description": "Cuenta regresiva hacia el Año Nuevo 2027 con música, fuegos artificiales, galería, resoluciones y modo presentación.",
+  "description": "Cuenta regresiva hacia el próximo Año Nuevo con música, fuegos artificiales, galería, resoluciones y modo presentación.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
