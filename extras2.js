@@ -23,7 +23,7 @@ evalSaver();
 let voice = LS.g('xt_voice') === '1', lastN = null, said0 = false;
 const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-MX'; u.rate = 0.95; speechSynthesis.speak(u); } catch {} };
 setInterval(() => {
-  if (!voice || (typeof STATE !== 'undefined' && STATE.voiceEnabled)) return;
+  if (!voice || LS.g('voiceEnabled') !== 'false') return; // index.html ya habla: evitar doble lectura
   const left = DEBUG ? T0 + 15000 - Date.now() : target() - Date.now();
   if (left > 0 && left <= 10000) { const n = Math.ceil(left / 1000); if (n !== lastN) { lastN = n; say(String(n)); } }
   else if (left <= 0 && left > -8000 && !said0 && lastN !== null) { said0 = true; say('¡Feliz Año Nuevo ' + (DEBUG ? new Date(target()).getFullYear() : new Date().getFullYear()) + '!'); }
@@ -33,7 +33,7 @@ const EV = [['🎄 Navidad', 12, 25], ['👑 Día de Reyes', 1, 6], ['💝 San V
 const FR = ['Cada día es una página en blanco: escribe algo que valga la pena leer.', 'Empieza donde estás, con lo que tienes, hoy.', 'Los grandes cambios nacen de pequeños hábitos repetidos.', 'Hoy es un buen día para intentarlo una vez más.', 'La constancia vence al talento cuando el talento no es constante.', 'Agradecer lo de ayer hace más ligero lo de mañana.', 'Un paso pequeño hoy vale más que un plan perfecto mañana.', 'Cuida tu energía: es el recurso que no se compra.', 'Rodéate de quien te recuerde lo mejor de ti.', 'Descansar también es avanzar.', 'Lo que hoy cuesta, mañana se agradece.', 'Sonreír es la forma más barata de mejorar el día.', 'Tus metas no caducan, pero tampoco esperan para siempre.', 'Aprende algo nuevo hoy, aunque sea pequeño.', 'Que este año te conozcan por lo que hiciste, no por lo que pospusiste.'];
 const fab = el('<button class="xt-fab" id="xhFab" style="left:72px" aria-label="Hoy: próximos eventos y ajustes" title="Hoy">☀</button>');
 const ov = el(`<div class="xt-ov" role="dialog" aria-modal="true" aria-label="Hoy"><div class="xt-box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">☀ Hoy</h3><button class="xt-btn" data-c aria-label="Cerrar">✕</button></div><div id="xhB"></div>
-<h4 style="margin:14px 0 4px">Ajustes</h4><label style="display:block;font-size:14px"><input type="checkbox" id="xhV"> Leer la cuenta final en voz alta</label>
+<h4 style="margin:14px 0 4px">Ajustes</h4><label style="display:block;font-size:14px"><input type="checkbox" id="xhV"> Leer la cuenta final en voz alta (si la voz principal está apagada)</label>
 <label style="display:block;font-size:14px;margin-top:6px">Modo ahorro <select id="xhS" style="background:transparent;color:inherit;border:1px solid var(--glass-border,#d4af3755);border-radius:6px;padding:3px"><option value="auto">Automático</option><option value="on">Activado</option><option value="off">Desactivado</option></select></label><small id="xhT" style="opacity:.8"></small></div></div>`);
 document.body.append(fab, ov);
 
