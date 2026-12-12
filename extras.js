@@ -28,16 +28,14 @@ css.textContent = `.xt-fab{position:fixed;left:16px;bottom:16px;z-index:9000;wid
 .xt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.xt-tabs button,.xt-btn{border:1px solid var(--glass-border,#d4af3755);background:transparent;color:inherit;border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit}
 .xt-tabs button.on,.xt-btn{background:var(--gold,#d4af37);color:#050a1a;font-weight:600}.xt-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ffffff14;font-size:15px}
 .xt-box input[type=text],.xt-box textarea{width:100%;margin:6px 0;padding:8px;border-radius:8px;border:1px solid var(--glass-border,#d4af3755);background:#0003;color:inherit;font:inherit}
-.xt-big{position:fixed;inset:0;z-index:9800;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#101c40,#050a1a);color:#e8cd7a;font-family:'Cormorant Garamond',serif;text-align:center}
-.xt-big.on{display:flex}.xt-big b{font-size:min(40vw,320px);line-height:1}.xt-big span{font-size:min(10vw,64px)}`;
+`;
 document.head.appendChild(css);
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 const fab = el('<button class="xt-fab" aria-label="Extras: mundo, tarjeta, resumen" title="Extras">✦</button>');
 const ov = el(`<div class="xt-ov" role="dialog" aria-modal="true" aria-label="Extras"><div class="xt-box"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">✦ Extras</h3><button class="xt-btn" data-x="close" aria-label="Cerrar">✕</button></div>
 <div class="xt-tabs" role="tablist"><button data-t="world" class="on">Mundo</button><button data-t="card">Tarjeta</button><button data-t="sum">Resumen</button><button data-t="cal">Recordatorio</button></div><div id="xtBody"></div>
-<label style="display:block;margin-top:12px;font-size:14px"><input type="checkbox" id="xtAuto"> Modo medianoche automático (cuenta final a pantalla completa)</label></div></div>`);
-const big = el('<div class="xt-big" role="alert" aria-live="assertive"><b></b><span></span></div>');
-document.body.append(fab, ov, big);
+<label style="display:block;margin-top:12px;font-size:14px"><input type="checkbox" id="xtAuto"> Vibración en la cuenta final</label></div></div>`);
+document.body.append(fab, ov);
 const $ = (s, r = document) => r.querySelector(s), body = $('#xtBody');
 let tab = 'world', timer = null;
 
@@ -81,16 +79,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classLi
 const auto = $('#xtAuto'); auto.checked = LS.g('xt_auto') !== '0'; auto.onchange = () => LS.s('xt_auto', auto.checked ? '1' : '0');
 if (Q.get('xt') === 'world') open();
 
-/* ---------- Modo medianoche (últimos 10 s) + ?debug=1 ---------- */
-let last = null, wl = null, shown = false;
+/* ---------- Cuenta final: vibración y wake lock. La cuenta visual la muestra index.html. ?debug=1 para probar ---------- */
+let wl = null, lastTick = null, endDone = false;
 setInterval(() => {
   const left = DEBUG ? T0 + 15000 - Date.now() : target() - now();
   if (left <= 60000 && left > -9000 && !wl && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wl = w).catch(() => {});
   if (!auto.checked) return;
-  if (left > 0 && left <= 10000) { const n = Math.ceil(left / 1000); big.classList.add('on'); shown = true; big.children[0].textContent = n; big.children[1].textContent = ''; if (n !== last) { last = n; try { navigator.vibrate && navigator.vibrate(60); } catch {} } }
-  else if (left <= 0 && left > -8000 && shown) { big.classList.add('on'); big.children[0].textContent = '🎆'; big.children[1].textContent = '¡Feliz ' + (DEBUG ? YEAR() : new Date(now()).getFullYear()) + '!'; try { navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]); } catch {} }
-  else if (big.classList.contains('on')) { big.classList.remove('on'); shown = false; }
+  if (left > 0 && left <= 10000) { const n = Math.ceil(left / 1000); if (n !== lastTick) { lastTick = n; try { navigator.vibrate && navigator.vibrate(60); } catch {} } }
+  else if (left <= 0 && left > -8000 && !endDone) { endDone = true; try { navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]); } catch {} }
 }, 250);
-big.onclick = () => big.classList.remove('on');
 if (DEBUG) console.info('[extras] debug: el modo medianoche se activará en 5 s');
 })();
