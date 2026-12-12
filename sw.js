@@ -1,4 +1,4 @@
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE = `new-year-countdown-${VERSION}`;
 const CACHE_PREFIX = 'new-year-countdown-';
 const INBOX = 'ny-inbox', INBOX_URL = './__inbox.json';   
