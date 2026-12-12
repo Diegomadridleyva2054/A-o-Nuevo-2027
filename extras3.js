@@ -41,17 +41,21 @@ function apply() {
   }
   sky.style.background = TINT[ph];
 
+  // La luna va dentro de la píldora .brand (en flujo normal), nunca como capa fija sobre el contenido.
+  const brand = document.querySelector('.brand');
   let mo = document.getElementById('xsMoon');
-  if (!mo) {
-    mo = document.createElement('div');
+  if (brand && !mo) {
+    mo = document.createElement('span');
     mo.id = 'xsMoon';
-    mo.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none;z-index:30;opacity:.85;';
-    document.body.appendChild(mo);
+    mo.style.cssText = 'display:inline-flex;align-items:center;margin-left:8px;vertical-align:middle;line-height:0;';
+    brand.appendChild(mo);
   }
-  const m = moonInfo(now);
-  mo.innerHTML = moonSVG(now);
-  mo.setAttribute('role', 'img');
-  mo.setAttribute('aria-label', m.name + ', ' + Math.round(m.illum * 100) + '% iluminada');
+  if (mo) {
+    const m = moonInfo(now);
+    mo.innerHTML = moonSVG(now).replace('width="44" height="44"', 'width="22" height="22"');
+    mo.setAttribute('role', 'img');
+    mo.setAttribute('aria-label', m.name + ', ' + Math.round(m.illum * 100) + '% iluminada');
+  }
 }
 
 window.XS = { moonInfo, moonSVG, skyPhase }; // expuesto para depurar; no lo usa otro código
