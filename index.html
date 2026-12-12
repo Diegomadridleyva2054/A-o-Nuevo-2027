@@ -1329,6 +1329,9 @@
     .pm-big{font-size:min(60vw,60vh)}.pm-final{font-size:clamp(2.5rem,11vw,9rem);padding:20px}
     .presentation-mode.last .pm-center,.presentation-mode.done .pm-center{opacity:0}
     .presentation-mode.last .pm-big,.presentation-mode.done .pm-final{display:flex}
+    .pm-big.beat{animation:pmBeat .9s cubic-bezier(.2,.7,.3,1) both}
+    @keyframes pmBeat{0%{transform:scale(.8);opacity:.35;text-shadow:0 0 20px rgba(212,175,55,.2)}45%{transform:scale(1.08);opacity:1;text-shadow:0 0 90px rgba(255,215,90,.95)}100%{transform:scale(1);opacity:.9;text-shadow:0 0 60px rgba(212,175,55,.6)}}
+    @media (prefers-reduced-motion:reduce){.pm-big.beat{animation:none}}
     .presentation-mode.idle{cursor:none}.presentation-mode.idle .pm-top{opacity:0}
     body.pm-on #fireworks,body.pm-on #confetti{z-index:150!important}
     @media (max-width:768px){
@@ -3281,7 +3284,7 @@ const pm=$('presentationMode');let pi,idle,wl;const p2=n=>String(n).padStart(2,'
 const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function pt(){const T=window.getCountdownTarget(),d=T-Date.now();$('pmClock').textContent=new Date().toLocaleTimeString();$('pmYear').textContent=T.getFullYear();
 if(d<=0){pm.classList.remove('last');if(!pm.classList.contains('done')){pm.classList.add('done');$('pmFinal').textContent=$('happyNewYearTitle').textContent;launchFireworks();launchConfetti();}return;}
-pm.classList.remove('done');const s=Math.floor(d/1e3);pm.classList.toggle('last',s<=10);$('pmBig').textContent=s;
+pm.classList.remove('done');const s=Math.floor(d/1e3);pm.classList.toggle('last',s<=10);const pb=$('pmBig');if(pb.textContent!==String(s)){pb.textContent=s;if(s<=10){pb.classList.remove('beat');void pb.offsetWidth;pb.classList.add('beat');}}
 $('pmD').textContent=p2(Math.floor(s/86400));$('pmH').textContent=p2(Math.floor(s/3600)%24);$('pmM').textContent=p2(Math.floor(s/60)%60);$('pmS').textContent=p2(s%60);
 const S=new Date(T.getFullYear()-1,0,1);$('pmBar').style.width=Math.min(100,Math.max(0,(1-d/(T-S))*100))+'%';}
 async function po(){$('settingsModal').classList.remove('show');pm.classList.add('active');pm.setAttribute('aria-hidden','false');document.body.classList.add('pm-on');document.body.style.overflow='hidden';pt();pi=setInterval(pt,250);try{(pm.requestFullscreen||pm.webkitRequestFullscreen).call(pm);}catch(e){}try{wl=await navigator.wakeLock.request('screen');}catch(e){}}
